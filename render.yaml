@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: skribble-io
+    env: node
+    repo: https://github.com/Saurav123b/skribble.io
+    branch: main
+    buildCommand: npm install
+    startCommand: npm start
+    plan: free

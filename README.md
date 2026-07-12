@@ -64,7 +64,23 @@ This app is ready to deploy to a full-stack host with WebSocket support, such as
    ```bash
    npm start
    ```
-5. Ensure the service exposes port `3000`.
+5. Ensure the service exposes port `3000`. Render will provide a `PORT` env var at runtime — the app respects `process.env.PORT`.
+
+### Optional: one-file Render manifest and Docker
+
+This repo includes a `render.yaml` manifest (for one-click provisioning) and a `Dockerfile` if you prefer deploying via a container. If you use the `render.yaml`, Render can create the service automatically when you connect the repository.
+
+Steps to deploy from this repo:
+
+1. Push your local `main` branch to GitHub:
+  ```bash
+  git add .
+  git commit -m "Add Render manifest and Dockerfile for deployment" || true
+  git push origin main
+  ```
+2. In Render dashboard, click "New -> Web Service", select the repo `Saurav123b/skribble.io`, choose the `main` branch and let Render use the `render.yaml` or configure build/start commands as above.
+
+If you run into GitHub push/auth issues, use a Personal Access Token (for HTTPS) or add your SSH public key to GitHub (Settings → SSH and GPG keys).
 
 ## Code walkthrough
 
