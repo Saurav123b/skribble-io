@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skribble Clone</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <h1>Skribble Clone</h1>
+      <p>Multiplayer drawing and guessing game with rooms, hints, word selection, and replay.</p>
+    </header>
+
+    <main>
+      <section class="panel" id="setup-panel">
+        <h2>Create or join a room</h2>
+
+        <div class="setup-grid">
+          <label>
+            Player name
+            <input id="name-input" type="text" placeholder="Enter your name" maxlength="20" />
+          </label>
+
+          <label>
+            Avatar
+            <select id="avatar-select">
+              <option value="🎨">🎨 Artist</option>
+              <option value="🧑‍🎨">🧑‍🎨 Painter</option>
+              <option value="👩‍💻">👩‍💻 Coder</option>
+              <option value="🦄">🦄 Unicorn</option>
+              <option value="🐱">🐱 Cat</option>
+              <option value="🐶">🐶 Dog</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="settings-grid">
+          <label>
+            Public room
+            <select id="room-visibility-select">
+              <option value="public">Public</option>
+              <option value="private">Private</option>
+            </select>
+          </label>
+
+          <label>
+            Max players
+            <input id="max-players-input" type="number" min="2" max="20" value="8" />
+          </label>
+
+          <label>
+            Rounds
+            <input id="rounds-input" type="number" min="2" max="10" value="3" />
+          </label>
+
+          <label>
+            Draw time (sec)
+            <input id="round-time-input" type="number" min="15" max="240" value="60" />
+          </label>
+
+          <label>
+            Words to choose from
+            <input id="word-count-input" type="number" min="1" max="5" value="3" />
+          </label>
+
+          <label>
+            Hint count
+            <input id="hint-count-input" type="number" min="0" max="5" value="2" />
+          </label>
+
+          <label>
+            Word mode
+            <select id="word-mode-select">
+              <option value="normal">Normal</option>
+              <option value="hidden">Hidden</option>
+              <option value="combination">Combination</option>
+            </select>
+          </label>
+
+          <label class="checkbox-label">
+            <input id="hints-enabled-input" type="checkbox" checked />
+            Enable hints
+          </label>
+        </div>
+
+        <label>
+          Custom word list
+          <textarea id="custom-words-input" rows="3" placeholder="Add custom words separated by commas or new lines"></textarea>
+        </label>
+
+        <div class="button-row">
+          <button id="create-room-btn">Create room</button>
+        </div>
+
+        <div class="divider">OR</div>
+
+        <label>
+          Room code
+          <input id="room-id-input" type="text" placeholder="Enter room code" maxlength="5" />
+        </label>
+
+        <div class="options-grid">
+          <label class="checkbox-label">
+            <input id="spectator-checkbox" type="checkbox" />
+            Join as spectator
+          </label>
+          <button id="join-room-btn">Join room</button>
+        </div>
+
+        <div class="public-rooms-panel">
+          <h3>Public rooms</h3>
+          <button id="refresh-public-btn" class="small">Refresh</button>
+          <div id="public-room-list" class="public-room-list">Loading...</div>
+        </div>
+
+        <div id="setup-error" class="error"></div>
+      </section>
+
+      <section class="panel hidden" id="lobby-panel">
+        <div class="room-header">
+          <div>
+            <strong>Room:</strong> <span id="room-id-display">-</span>
+          </div>
+          <div>
+            <strong>Host:</strong> <span id="host-name">-</span>
+          </div>
+          <div>
+            <strong>Type:</strong> <span id="room-type-display">-</span>
+          </div>
+          <div>
+            <strong>Status:</strong> <span id="room-status">Lobby</span>
+          </div>
+        </div>
+        <div class="section-row">
+          <div class="box">
+            <h3>Players</h3>
+            <ul id="player-list" class="player-list"></ul>
+          </div>
+          <div class="box">
+            <h3>Game info</h3>
+            <div><strong>Round:</strong> <span id="round-display">0 / 0</span></div>
+            <div><strong>Drawer:</strong> <span id="drawer-name">-</span></div>
+            <div><strong>Hint:</strong> <span id="word-hint">-</span></div>
+            <div><strong>Time left:</strong> <span id="timer-display">0</span>s</div>
+            <div><strong>Mode:</strong> <span id="mode-display">normal</span></div>
+          </div>
+        </div>
+        <div class="button-row">
+          <button id="start-game-btn">Start game</button>
+          <button id="leave-room-btn" class="secondary">Leave room</button>
+        </div>
+      </section>
+
+      <section class="panel hidden" id="game-panel">
+        <div class="section-row">
+          <div class="box canvas-container">
+            <div class="canvas-toolbar">
+              <div>
+                <span id="drawing-mode-label">Viewer mode</span>
+              </div>
+              <div class="tool-controls">
+                <label>
+                  Color
+                  <input id="brush-color" type="color" value="#222222" />
+                </label>
+                <label>
+                  Size
+                  <input id="brush-size" type="range" min="2" max="16" value="4" />
+                </label>
+                <button id="clear-btn">Clear</button>
+                <button id="replay-btn" class="secondary">Replay</button>
+              </div>
+            </div>
+            <canvas id="drawing-canvas" width="800" height="500"></canvas>
+          </div>
+          <div class="box chat-box">
+            <div class="chat-header">
+              <h3>Chat & guesses</h3>
+            </div>
+            <div id="chat-log" class="chat-log"></div>
+            <form id="chat-form" class="chat-form">
+              <input id="chat-input" type="text" placeholder="Type your guess or message" autocomplete="off" />
+              <button type="submit">Send</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel hidden" id="game-over-panel">
+        <h2>Game Over</h2>
+        <p>Final scores for this room:</p>
+        <ul id="game-over-list" class="player-list"></ul>
+        <div class="button-row">
+          <button id="back-to-setup-btn">Return to setup</button>
+          <button id="leave-room-btn" class="secondary">Leave room</button>
+        </div>
+      </section>
+
+      <section class="panel hidden" id="word-pick-panel">
+        <h3>Select a word</h3>
+        <p>You are the drawer. Choose one of the options below.</p>
+        <div id="word-options" class="word-options"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <script src="client.js"></script>
+</body>
+</html>
